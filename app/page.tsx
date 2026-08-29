@@ -50,7 +50,7 @@ export default function Home() {
             <Metric value="1 390" label="Pages d’AMM" detail="Manuel aéronautique historique" />
             <Metric value="350" label="Pages d’entraînement" detail="Compréhension documentaire sur 3 AMMs" />
             <Metric value="15" label="Classes documentaires" detail="Régions sémantiques de page" />
-            <Metric value="0,922" label="Score F1 général" detail="Sur jeu de test composé de 3 AMMs avec " />
+            <Metric value="0,922" label="Score F1 général" detail="Sur jeu de test composé de 3 AMMs" />
           </div>
         </section>
 
