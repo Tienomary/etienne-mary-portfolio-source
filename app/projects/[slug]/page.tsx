@@ -1,107 +1,92 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound } from "next/navigation";
-import { ArrowIcon, Metric, PageFrame, ProjectVisual, TechList } from "@/components/SiteShell";
+import { Arrow, PageFrame } from "@/components/SiteShell";
 import { projects } from "@/data/projects";
-import { sitePath } from "@/data/site";
+import { siteBasePath, sitePath, siteUrl } from "@/data/site";
 
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+type Props = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() { return projects.map(({ slug }) => ({ slug })); }
+export function generateStaticParams() {
+  return projects.map(({ slug }) => ({ slug }));
+}
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const project = projects.find((item) => item.slug === slug);
   if (!project) return {};
-  return { title: `${project.shortTitle} | Étienne Mary`, description: project.summary, openGraph: { title: `${project.shortTitle} | Étienne Mary`, description: project.summary, images: [] }, twitter: { card: "summary", title: `${project.shortTitle} | Étienne Mary`, description: project.summary, images: [] } };
+  const title = `${project.shortTitle} | Étienne Mary`;
+  const description = project.summary;
+  const images = [`${siteUrl}/images/${project.image}.webp`];
+  return {
+    title, description,
+    openGraph: { title, description, images },
+    twitter: { card: "summary_large_image", title, description, images },
+  };
 }
 
-const projectContent = {
-  "aircraft-digital-disassembly": AircraftCase,
-  sisyfbots: SisyfbotsCase,
-  "robotic-laser-inspection": LaserCase,
-  "gaussian-splatting": GaussianCase,
-  "optimisation-catapultage-aeronef": TipeCase,
-} as const;
-
-export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
-  const project = projects.find((item) => item.slug === slug);
-  const Content = projectContent[slug as keyof typeof projectContent];
-  if (!project || !Content) notFound();
-  return <PageFrame><main><CaseHero project={project} /><Content /><ProjectNext current={slug} /></main></PageFrame>;
-}
-
-function CaseHero({ project }: { project: (typeof projects)[number] }) {
-  const type = project.slug === "aircraft-digital-disassembly" ? "aircraft" : project.slug === "sisyfbots" ? "robot" : project.slug === "robotic-laser-inspection" ? "laser" : project.slug === "optimisation-catapultage-aeronef" ? "catapult" : "3d";
-  return <section className="case-hero"><div className="shell case-hero-grid"><div><p className="eyebrow">Projet {project.index} / {project.status}</p><h1>{project.title}</h1><p className="case-lead">{project.summary}</p><TechList items={project.stack} /></div><ProjectVisual type={type} /></div></section>;
-}
-
-function Pipeline({ items }: { items: string[] }) {
-  return <div className="pipeline">{items.map((item, i) => <div key={item}><span>{String(i + 1).padStart(2, "0")}</span><strong>{item}</strong>{i < items.length - 1 && <i>↓</i>}</div>)}</div>;
-}
-
-function AircraftCase() {
-  const labels = ["Sous-information", "Opération", "Information", "En-tête de section", "Numéro de page", "Note", "Sous-titre du sommaire", "Étape", "Titre de page", "Attention", "Figure", "Titre du sommaire", "Avertissement", "Tableau", "Titre de section"];
-  const values = [842, 801, 322, 252, 218, 180, 157, 148, 83, 72, 52, 44, 32, 27, 16];
-  return <>
-    <section className="case-section shell two-col"><div><p className="eyebrow">01 / Le problème</p><h2>Des connaissances critiques, enfermées dans des documents pensés pour l’humain.</h2></div><div className="prose"><p>Les aéronefs en fin de vie s’accompagnent d’un riche savoir de maintenance, dont une grande partie reste contenue dans des manuels numérisés. L’AMM du Cessna 206, premier corpus étudié, compte environ 1 390 pages mêlant procédures, figures, tableaux, avertissements et informations structurelles.</p><p>La difficulté ne se limite pas à l’OCR. Il faut reconstruire le sens et la traçabilité à partir de la mise en page, de la hiérarchie et du contexte entre les pages.</p><blockquote>Comment transformer une documentation de maintenance historique en connaissances structurées, exploitables par des systèmes intelligents de désassemblage ?</blockquote></div></section>
-    <section className="case-section case-surface"><div className="shell"><p className="eyebrow">02 / Vision système</p><h2>De la page du manuel à l’assistance au désassemblage.</h2><Pipeline items={["Manuel de maintenance", "OCR + coordonnées spatiales", "LayoutLMv3 + Faster R-CNN", "Reconstruction de la hiérarchie documentaire", "Extraction des connaissances", "Ontologie / Graphe de connaissances", "Représentation numérique de l’aéronef", "Assistance au désassemblage"]} /></div></section>
-    <section className="case-section shell"><div className="case-title-row"><div><p className="eyebrow">03 / Intelligence documentaire</p><h2>Une chaîne de lecture multimodale.</h2></div><p>L’OCR préserve les mots et leurs coordonnées. LayoutLMv3 classe les régions textuelles tandis que Faster R-CNN détecte les figures et tableaux. Leurs sorties sont fusionnées pour reconstruire la logique du document.</p></div><div className="metrics-grid inline-metrics"><Metric value="350" label="Pages d’entraînement" /><Metric value="80" label="Pages de test" /><Metric value="15" label="Classes" /><Metric value="4 000+" label="Annotations" detail="Valeur approximative ; jeu de données évolutif" /></div></section>
-    <section className="case-section shell chart-layout"><div><p className="eyebrow">Jeu de données annoté</p><h2>Une distribution de classes à longue traîne.</h2><p className="muted">Le déséquilibre fait partie du problème d’ingénierie : les opérations fréquentes coexistent avec des avertissements, tableaux et titres de section rares.</p></div><div className="bar-chart" aria-label="Distribution des classes documentaires">{labels.map((label, i) => <div key={label}><span>{label}</span><i style={{ width: `${Math.max(3, values[i] / 8.42)}%` }} /><b>{values[i]}</b></div>)}</div></section>
-    <section className="case-section case-surface"><div className="shell chart-layout"><div><p className="eyebrow">Résultats d’entraînement</p><h2>Le score F1 de détection des atteint 0,922.</h2><p className="muted">Mesuré à 2000 étapes d’entraînement, contre 0,046 à 100 étapes. C’est une progression, pas encore un benchmark final.</p></div><div className="line-chart" aria-label="Progression du score F1 de détection des étapes"><div className="chart-y"><span>1</span><span>0,4</span><span>0,0</span></div><svg viewBox="0 0 600 280" preserveAspectRatio="none"><path className="grid" d="M0 24H600M0 140H600M0 256H600"/><path className="area" d="M0 243 C110 228 125 187 210 166 S330 112 405 88 S520 50 600 32 L600 256 L0 256Z"/><path className="curve" d="M0 243 C110 228 125 187 210 166 S330 112 405 88 S520 50 600 32"/><g><circle cx="0" cy="243" r="5"/><circle cx="210" cy="166" r="5"/><circle cx="405" cy="88" r="5"/><circle cx="600" cy="32" r="5"/></g></svg><div className="chart-x"><span>100 étapes</span><span>300</span><span>500</span><span>2000 étapes</span></div></div></div></section>
-    <section className="case-section shell split-feature"><div><p className="eyebrow">04 / Éléments visuels</p><h2>Faster R-CNN, adapté à la géométrie des AMM.</h2><p>Les figures et tableaux nécessitent un détecteur visuel dédié. Les tailles d’ancres sont ajustées à partir des statistiques des boîtes englobantes : dimensions, rapports d’aspect et positions récurrentes dans les pages.</p><ul className="check-list"><li>Dimensionnement des ancres propre au jeu de données</li><li>Analyse de la géométrie des pages</li><li>Détection des figures et tableaux</li><li>Fusion avec les régions textuelles</li></ul></div><div className="annotation-demo"><div className="fake-page"><span className="box title-box">TITRE DE PAGE</span><span className="box warning-box">AVERTISSEMENT</span><span className="box figure-box">FIGURE</span><span className="box op-box">OPÉRATION</span></div><small>Vue illustrative du système — aucun document propriétaire</small></div></section>
-    <section className="case-section case-surface"><div className="shell hierarchy-grid"><div><p className="eyebrow">05 / Reconstruction de la structure</p><h2>La détection n’est qu’un début.</h2><p>Les blocs détectés sont réordonnés et rattachés à leurs parents sémantiques, transformant des régions de page à plat en connaissances opérationnelles.</p></div><div className="tree"><strong>Procédure</strong><div><span>Information</span><span>Avertissement</span><strong>Étape 01</strong><div><span>Opération</span><span>Opération</span><span>Note</span></div><strong>Étape 02</strong><div><span>Opération</span></div></div></div></div></section>
-    <section className="case-section shell"><div className="case-title-row"><div><p className="eyebrow">06 / Ontologie & aéronef numérique</p><h2>Des connaissances structurées, pas seulement du texte extrait.</h2></div><p>Protégé / WebProtégé modélise la structure physique, la connaissance des processus, les outils, les emplacements et les risques. B1 capture le savoir générique de la documentation ; B2 ajoutera l’état observé propre à chaque aéronef.</p></div><div className="ontology-flow"><div><small>STRUCTURE PHYSIQUE</small><strong>Aéronef</strong><span>Système</span><span>Sous-système</span><span>Composant</span></div><i>+</i><div><small>CONNAISSANCE DU PROCESSUS</small><strong>Procédure</strong><span>Étape</span><span>Opération</span><span>Outils · Risques · Emplacement</span></div><i>→</i><div className="ontology-output"><small>REPRÉSENTATION NUMÉRIQUE</small><strong>B1 + B2</strong><span>Connaissances prêtes à éclairer la décision</span></div></div></section>
-    <section className="case-section case-surface"><div className="shell two-col"><div><p className="eyebrow">07 / Plateforme logicielle</p><h2>Une architecture reproductible autour des modèles.</h2><TechList items={["Laravel", "PostgreSQL", "Python", "Docker", "GitHub", "OWL"]} /></div><Pipeline items={["Interface web / Laravel", "Couche de données PostgreSQL", "Services IA Python", "Couche ontologique"]} /></div></section>
-    <section className="case-section shell limitations"><div><p className="eyebrow">Limites</p><h2>Ce qui reste à résoudre.</h2><ul><li>Un seul corpus AMM</li><li>Jeu de données annoté limité</li><li>Perte de contexte entre les fenêtres de tokens</li><li>Limite de 512 tokens et coût du recouvrement</li><li>Extraction des relations sémantiques incomplète</li><li>Pas de jeu de données complet sur l’état réel d’un aéronef</li><li>Comparaison limitée avec des modèles VLM de référence</li></ul></div><div><p className="eyebrow">Suite</p><h2>Vers la validation industrielle.</h2><ul><li>Jeu de données multi-AMM</li><li>Comparaison d’architectures VLM</li><li>Extraction automatique des relations</li><li>Intégration de l’état de l’aéronef</li><li>Instanciation complète de l’ontologie</li><li>Assistance à l’opérateur</li><li>Évaluation industrielle</li></ul></div></section>
-  </>;
-}
-
-function SisyfbotsCase() { return <>
-  <section className="case-section shell two-col"><div><p className="eyebrow">Rôle / Ingénieur R&D en robotique</p><h2>Un problème d’ingénierie transverse, pas un simple sous-système.</h2></div><div className="prose"><p>Le projet Sisyfbots mené chez AXL Technologies imposait au prototype de fonctionner à la frontière entre mécanique, électronique et logiciel. Ma contribution a couvert l’architecture, l’intégration, la logique embarquée, les outils de test, la vision par ordinateur et les fonctions de sécurité nécessaires à la démarche de certification CE.</p><p className="confidential">Projet industriel privé — le code source et les détails de conception propriétaires ne sont pas publics.</p></div></section>
-  <section className="case-section case-surface"><div className="shell"><p className="eyebrow">Architecture système</p><h2>Un comportement, huit couches d’ingénierie.</h2><Pipeline items={["Système mécanique", "Moteurs / Actionneurs", "Électronique embarquée", "PCB / Microcontrôleur", "Firmware C", "Communication série", "Supervision Python / Web", "Vision + Comportement robot"]} /></div></section>
-  <section className="case-section shell"><div className="contribution-grid">{[["Mécatronique", "Architecture du robot cartésien, intégration des actionneurs et capteurs, mise au point du prototype."],["Électronique", "Conception de cartes électroniques complexes, interfaces moteurs, intégration et diagnostic matériel."],["Logiciel embarqué", "Firmware C/C++, logique microcontrôleur, commande des mouvements et protocoles de communication série."],["Supervision", "Outils Python, interface web, commandes de test, simulation et pilotage du système."],["IA & vision", "CNN couplé à un filtre de Kalman pour l’estimation d’état et la fusion de données ; acquisition et analyse d’images."],["Sécurité & validation", "Mise en place des organes de sécurité, essais expérimentaux, isolation des pannes et itérations à l’échelle du système."]].map(([title,text], i)=><article key={title}><span>0{i+1}</span><h3>{title}</h3><p>{text}</p></article>)}</div></section>
-  <section className="case-section case-surface"><div className="shell validation-layout"><div><p className="eyebrow">Boucle d’ingénierie</p><h2>Intégrer. Tester. Isoler. Itérer.</h2><p>La validation n’était pas une phase finale. Matériel, firmware, supervision et vision ont été développés au fil de boucles de prototypage successives, avec un diagnostic des défaillances entre sous-systèmes.</p></div><div className="iteration-loop"><span>Prototyper</span><span>Mesurer</span><span>Diagnostiquer</span><span>Affiner</span><b>↻</b></div></div></section>
-  </>; }
-
-function LaserCase() { return <>
-  <section className="case-section shell two-col"><div><p className="eyebrow">Le problème physique</p><h2>Mesurer la planéité de murs atteignant 10 × 3 m dans un environnement non contrôlé.</h2></div><div className="prose"><p>Un robot cartésien déplace une tête optique le long d’un grand mur. Un motif laser projeté — environ 10 × 3 cm — est observé par une caméra. La déformation de cette géométrie connue devient un indicateur de la géométrie locale de la surface.</p><blockquote>Géométrie laser connue + observation caméra → déformation du motif → géométrie du mur.</blockquote></div></section>
-  <section className="case-section case-surface"><div className="shell"><p className="eyebrow">Chaîne de traitement</p><h2>Transformer des photons en carte métrique de surface.</h2><Pipeline items={["Image caméra", "Segmentation du laser", "Extraction du motif", "Correction géométrique", "Calibration caméra / laser", "Triangulation", "Géométrie locale du mur", "Carte globale des écarts"]} /></div></section>
-  <section className="case-section shell chart-layout"><div><p className="eyebrow">Résultat visé</p><h2>Une carte d’écarts calibrée, pas une estimation visuelle.</h2><p className="muted">Le principal risque tient à la calibration. Sans modèle caméra–laser stable ni budget d’incertitude, une carte thermique lisse peut sembler convaincante tout en étant fausse sur le plan métrique.</p></div><div className="heatmap" aria-label="Carte thermique conceptuelle des écarts de planéité">{Array.from({length: 96}).map((_,i)=><i key={i} style={{"--h": `${180 + ((i*17)%70)}`} as React.CSSProperties}/>) }<span>SORTIE CONCEPTUELLE / DONNÉES CALIBRÉES REQUISES</span></div></section>
-  <section className="case-section case-surface"><div className="shell limitations"><div><p className="eyebrow">Calibration critique</p><h2>Le véritable défi d’ingénierie.</h2><ul><li>Calibration intrinsèque de la caméra</li><li>Modèle du plan ou du motif laser</li><li>Paramètres extrinsèques caméra–laser</li><li>Recalage dans le repère du robot</li><li>Robustesse à la réflectivité de la surface</li></ul></div><div><p className="eyebrow">Prochaines preuves</p><h2>Ce qui doit être mesuré.</h2><ul><li>Résolution spatiale cible</li><li>Surface de référence étalon</li><li>Répétabilité et dérive</li><li>Performance du rejet des valeurs aberrantes</li><li>Propagation globale de l’erreur</li></ul></div></div></section>
-  </>; }
-
-function GaussianCase() { return <>
-  <section className="case-section shell two-col"><div><p className="eyebrow">R&D expérimentale</p><h2>Comprendre les données derrière le rendu neuronal en temps réel.</h2></div><div className="prose"><p>Ce laboratoire explore les représentations gaussiennes 3D au-delà d’une visionneuse boîte noire : positions, échelles, quaternions, opacité, harmoniques sphériques et covariance, associés à un rendu GPU interactif.</p><p>Il reste un projet secondaire jusqu’à ce que les expérimentations produisent des preuves visuelles et quantitatives suffisamment solides.</p></div></section>
-  <section className="case-section case-surface"><div className="shell"><p className="eyebrow">Des données à l’image</p><h2>Une chaîne de rendu passée au crible.</h2><Pipeline items={["Données de scène PLY", "Position + Échelle", "Quaternion + Covariance", "Opacité + Harmoniques sphériques", "Projection GPU", "Visionneuse interactive"]} /></div></section>
-  <section className="case-section shell"><div className="metrics-grid inline-metrics"><Metric value="3D" label="Positions dans la scène"/><Metric value="4D" label="Quaternions de rotation"/><Metric value="GPU" label="Rendu en temps réel"/><Metric value="SH" label="Couleur dépendante du point de vue"/></div></section>
-  </>; }
-
-function TipeCase() {
-  const angleResults = [
-    { angle: "30°", speed: "5,4 m/s", range: "2,37 m", height: "0,39 m" },
-    { angle: "45°", speed: "5,2 m/s", range: "2,87 m", height: "0,92 m", best: true },
-    { angle: "65°", speed: "4,6 m/s", range: "1,57 m", height: "0,99 m" },
-  ];
-  return <>
-    <section className="case-section shell two-col"><div><p className="eyebrow">01 / Problématique</p><h2>Comment optimiser le décollage d’un aéronef léger&nbsp;?</h2></div><div className="prose"><p>Ce TIPE de CPGE TSI prend pour point de départ le lancement d’aéronefs autonomes destinés à l’acheminement rapide de fournitures médicales. L’objectif était de reproduire ce principe à l’échelle d’un planeur, puis de déterminer l’angle de lancement le plus favorable.</p><p>Le projet relie conception mécanique, instrumentation, traitement d’images et simulation numérique dans une même démarche expérimentale.</p><blockquote>Construire le système, mesurer sa vitesse de sortie, modéliser le vol, puis confronter la trajectoire calculée à l’expérience.</blockquote></div></section>
-
-    <section className="case-section case-surface"><div className="shell"><p className="eyebrow">02 / Du prototype à la preuve</p><h2>Une chaîne d’ingénierie complète.</h2><Pipeline items={["CAO 3D", "Découpe laser inox", "Soudure TIG", "Coulisseau imprimé en 3D", "Ressort + poulies", "Arduino + capteurs", "Chronophotographie", "Simulation Python"]} /></div></section>
-
-    <section className="case-section shell"><div className="case-title-row"><div><p className="eyebrow">03 / Validation de la vitesse</p><h2>Le modèle physique retrouve la mesure optique à 1,35&nbsp;% près.</h2></div><p>À 45°, la chronophotographie donne 5,2 m/s en sortie de rail, contre 5,13 m/s par le calcul énergétique. Le capteur ultrason mesure seulement 4,3 m/s&nbsp;: cet écart a conduit à écarter cette chaîne de mesure pour l’analyse finale.</p></div><div className="metrics-grid inline-metrics"><Metric value="5,20" label="m/s · chronophotographie" /><Metric value="5,13" label="m/s · modèle physique" /><Metric value="1,35 %" label="écart modèle / mesure" /><Metric value="4,30" label="m/s · ultrason écarté" /></div></section>
-
-    <section className="case-section case-surface"><div className="shell"><div className="case-title-row"><div><p className="eyebrow">04 / Résultat principal</p><h2>Parmi les trois configurations testées, 45° maximise la portée.</h2></div><p>Les vitesses initiales viennent de la chronophotographie. Les portées et hauteurs maximales ci-dessous sont issues du modèle aérodynamique confronté aux trajectoires observées.</p></div><div className="result-table" role="table" aria-label="Comparaison des résultats selon l’angle de lancement"><div className="result-row result-head" role="row"><span role="columnheader">Angle</span><span role="columnheader">Vitesse initiale</span><span role="columnheader">Portée modélisée</span><span role="columnheader">Hauteur maximale</span></div>{angleResults.map((result) => <div className={`result-row ${result.best ? "is-best" : ""}`} role="row" key={result.angle}><strong role="cell">{result.angle}</strong><span role="cell">{result.speed}</span><span role="cell">{result.range}</span><span role="cell">{result.height}</span>{result.best && <small>Meilleure portée testée</small>}</div>)}</div><p className="result-note">À 45°, le modèle prévoit 2,87 m de portée et la chronophotographie montre une distance voisine de 3 m, avec une forme de trajectoire cohérente.</p></div></section>
-
-    <section className="case-section shell split-feature"><div><p className="eyebrow">05 / Modèle multiphysique</p><h2>Relier l’énergie du ressort à la trajectoire du planeur.</h2><p>La vitesse de sortie est estimée par bilan énergétique en intégrant les frottements secs et visqueux. Le coefficient visqueux est identifié par un essai de chute et une recherche par dichotomie&nbsp;: α = −0,0158 dans la convention du modèle.</p><p>Le vol est ensuite décrit par les forces de portance et de traînée. Les équations différentielles sont résolues numériquement sous Python avec une méthode d’Euler.</p></div><div className="model-stack"><span>ÉNERGIE DU RESSORT</span><i>↓</i><span>VITESSE DE SORTIE</span><i>↓</i><span>PORTANCE + TRAÎNÉE</span><i>↓</i><strong>TRAJECTOIRE NUMÉRIQUE</strong></div></section>
-
-    <section className="case-section case-surface"><div className="shell limitations"><div><p className="eyebrow">Choix expérimentaux</p><h2>Mesurer, comparer, éliminer.</h2><ul><li>L’accéléromètre sature et ne fournit pas de mesure exploitable</li><li>Le capteur ultrason sous-estime la vitesse d’environ 17&nbsp;% à 45°</li><li>La chronophotographie est retenue comme référence expérimentale</li><li>Le modèle énergétique sert de validation indépendante</li></ul></div><div><p className="eyebrow">Limites de l’étude</p><h2>Un résultat précis dans un cadre défini.</h2><ul><li>Trois angles seulement sont confrontés à l’expérience</li><li>Les coefficients aérodynamiques restent simplifiés</li><li>Les conditions de lancement varient légèrement entre les essais</li><li>45° est le meilleur angle testé, pas un optimum universel</li></ul></div></div></section>
-
-    <section className="case-section shell report-section"><div><p className="eyebrow">Rapport complet</p><h2>Équations, conception, essais, code et annexes.</h2><p>Le document de 23 pages rassemble la conception du prototype, les protocoles de mesure, les développements mathématiques et les programmes Python et Arduino.</p></div><a className="report-download" href={`${basePath}/tipe-catapultage-aeronef.pdf`} download><span>PDF · 23 pages · 9,7 Mo</span><strong>Télécharger le rapport complet</strong><ArrowIcon /></a></section>
-  </>;
-}
-
-function ProjectNext({ current }: { current: string }) {
-  const index = projects.findIndex((p) => p.slug === current);
+  const index = projects.findIndex((project) => project.slug === slug);
+  if (index < 0) notFound();
+  const project = projects[index];
   const next = projects[(index + 1) % projects.length];
-  return <section className="next-project"><a href={sitePath(`/projects/${next.slug}`)} className="shell"><span>Projet suivant / {next.index}</span><strong>{next.shortTitle}</strong><ArrowIcon /></a></section>;
+  const tipe = slug === "optimisation-catapultage-aeronef";
+  return (
+    <PageFrame active="/projects">
+      <article className="shell">
+        <a className="back-link text-link" href={sitePath("/projects")}><Arrow direction="left" /> Tous les projets</a>
+        <header className="case-header">
+          <div>
+            <p className="kicker mono">{project.label}</p>
+            <h1>{project.title}</h1>
+            <p className="lead">{project.summary}</p>
+            <ul className="tools">{project.tools.map((tool) => <li key={tool}>{tool}</li>)}</ul>
+          </div>
+          <figure>
+            <Image src={`${siteBasePath}/images/${project.image}.webp`} alt={tipe ? "Maquette de la catapulte avec son rail incliné et son électronique de mesure." : ""} width={1100} height={740} priority unoptimized />
+            <figcaption className="mono">{tipe ? "Photo du prototype · TIPE" : "Illustration du sujet"}</figcaption>
+          </figure>
+        </header>
+        {project.sections.map(({ title, paragraphs }) => (
+          <section className="block split" key={title}>
+            <h2>{title}</h2>
+            <div className="prose">{paragraphs.map((text) => <p key={text}>{text}</p>)}</div>
+          </section>
+        ))}
+        {slug === "aircraft-digital-disassembly" && (
+          <section className="block split">
+            <h2>Pour aller plus loin</h2>
+            <div><a className="button primary" href={sitePath("/research") + "#travaux"}>Article et synthèse du CSI <Arrow /></a></div>
+          </section>
+        )}
+        {tipe && <LaunchResults />}
+      </article>
+      <a className="shell next-project" href={sitePath(`/projects/${next.slug}`)}>
+        <span className="mono">Projet suivant</span><strong>{next.shortTitle}</strong><Arrow direction="right" />
+      </a>
+    </PageFrame>
+  );
+}
+
+function LaunchResults() {
+  return (
+    <section className="block split">
+      <h2>La meilleure portée à 45°</h2>
+      <div className="prose">
+        <p>Pour les trois angles testés, j’ai utilisé la vitesse mesurée au départ pour calculer la portée et la hauteur maximale. À 45°, le planeur parcourt environ 3 m sur les images, contre 2,87 m dans la simulation.</p>
+        <table aria-label="Résultats des trois lancements">
+          <thead><tr><th>Angle</th><th>Vitesse</th><th>Portée</th><th>Hauteur</th></tr></thead>
+          <tbody>
+            <tr><th>30°</th><td>5,4 m/s</td><td>2,37 m</td><td>0,39 m</td></tr>
+            <tr><th>45°</th><td>5,2 m/s</td><td>2,87 m</td><td>0,92 m</td></tr>
+            <tr><th>65°</th><td>4,6 m/s</td><td>1,57 m</td><td>0,99 m</td></tr>
+          </tbody>
+        </table>
+        <a className="text-link" href={`${siteBasePath}/tipe-catapultage-aeronef.pdf`} download>
+          Télécharger le TIPE (PDF, 23 pages) <Arrow direction="down" />
+        </a>
+      </div>
+    </section>
+  );
 }

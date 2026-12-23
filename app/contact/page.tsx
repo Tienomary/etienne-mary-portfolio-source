@@ -1,20 +1,33 @@
 import type { Metadata } from "next";
-import { PageFrame } from "@/components/SiteShell";
+import { Arrow, PageFrame } from "@/components/SiteShell";
+import { email, profiles } from "@/data/site";
 
-export const metadata: Metadata = { title: "Contact | Étienne Mary", description: "Échangez avec Étienne Mary autour de projets d’ingénierie, d’IA, de vision par ordinateur et de R&D industrielle." };
-
-const services = [
-  ["Vision par ordinateur", "Détection, inspection industrielle, traitement d’images et prototypes géométriques."],
-  ["Prototypage IA", "Chaînes de machine learning, intelligence documentaire et preuves de concept."],
-  ["Automatisation industrielle", "Outils Python, pipelines de données et automatisation de processus."],
-  ["Robotique", "Intégration de capteurs, commande embarquée et prototypes robotiques."],
-  ["R&D technique", "Prototypage rapide, études d’architecture et travaux de faisabilité."],
-];
+export const metadata: Metadata = {
+  title: "Contact | Étienne Mary",
+  description: "Me joindre à Bordeaux pour une collaboration en robotique, un projet de développement ou une question sur ma recherche.",
+};
 
 export default function ContactPage() {
-  return <PageFrame><main>
-    <section className="contact-hero shell"><div><p className="eyebrow">Contact / Bordeaux, France</p><h1>Construisons quelque chose d’utile.</h1><p>Disponible pour une sélection de projets en ingénierie, IA, vision par ordinateur et R&D industrielle.</p></div><div className="contact-links"><a href="https://www.malt.fr/profile/etiennemary1" target="_blank" rel="noreferrer"><span>Malt</span><strong>Profil freelance ↗</strong></a><a href="https://www.linkedin.com/in/etienne-mary-b93572171/" target="_blank" rel="noreferrer"><span>LinkedIn</span><strong>Contact professionnel ↗</strong></a><a href="mailto:etienne.mary@outlook.fr"><span>Email</span><strong>etienne.mary@outlook.fr ↗</strong></a></div></section>
-    <section className="contact-services case-surface"><div className="shell"><p className="eyebrow">Je peux vous aider sur</p><div className="service-list">{services.map(([title,text], i)=><article key={title}><span>0{i+1}</span><h2>{title}</h2><p>{text}</p></article>)}</div></div></section>
-    <section className="contact-note shell"><p><strong>Pour un premier message efficace :</strong> décrivez le problème physique ou métier, les données disponibles, vos contraintes et ce qu’un prototype réussi devrait démontrer.</p></section>
-  </main></PageFrame>;
+  return (
+    <PageFrame active="/contact">
+      <section className="shell page-hero contact">
+        <div>
+          <p className="kicker mono">Contact · Bordeaux, France</p>
+          <h1>Écrivons-nous<span>.</span></h1>
+          <p className="lead">Un prototype à tester, une idée de collaboration ou une question sur mes travaux&nbsp;? Le plus simple est de m’écrire directement.</p>
+          <a className="email" href={`mailto:${email}`}>{email} <Arrow /></a>
+        </div>
+        <div className="profile-links">
+          {profiles.map(([label, link]) => <a key={link} href={link} target="_blank" rel="noreferrer">{label}<Arrow /></a>)}
+        </div>
+      </section>
+      <section className="shell block split">
+        <h2>Travailler ensemble</h2>
+        <div className="prose">
+          <p>J’interviens en indépendant sur des projets de robotique, de vision par ordinateur et de développement logiciel. J’aime notamment concevoir des prototypes qui permettent de tester une idée en conditions réelles.</p>
+          <p>Vous pouvez m’envoyer une photo du montage, un exemple de données ou simplement quelques lignes sur ce que vous cherchez à faire.</p>
+        </div>
+      </section>
+    </PageFrame>
+  );
 }

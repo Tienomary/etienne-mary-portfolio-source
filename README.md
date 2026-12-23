@@ -1,28 +1,27 @@
 # Portfolio d’Étienne Mary
 
-Portfolio personnel consacré à la robotique, l’intelligence artificielle, la vision par ordinateur, les systèmes embarqués et la recherche doctorale.
+Site en français consacré à la robotique, à la vision par ordinateur et à mes travaux de doctorat à Bordeaux.
 
-## Développement local
+## Développement
 
-Prérequis : Node.js 22.13 ou plus récent.
+Utiliser Node.js 22.13 ou une version plus récente.
 
-```bash
+```sh
 npm ci
 npm run dev
 ```
 
-Le site utilise Next.js avec vinext. Toutes les routes sont exportées en fichiers statiques afin de pouvoir être hébergées sur GitHub Pages.
-
 ## Vérification
 
-```bash
+```sh
+npm run lint
 npm test
 ```
 
-Cette commande construit le site puis vérifie les principales pages et informations de contact.
+Les tests construisent l’export statique avec vinext et vérifient les pages, les liens locaux, les métadonnées et les PDF diffusés.
 
 ## Publication
 
-Chaque changement envoyé sur la branche `main` déclenche automatiquement le workflow GitHub Pages. Le site est publié à l’adresse :
+Le site [etiennemary.fr](https://etiennemary.fr) est relié à la branche `main` sur Hostinger. La commande `npm run build` produit le site statique dans `dist/client`. La variable `GITHUB_PAGES=true` est réservée à l’export sous le chemin du dépôt GitHub.
 
-<https://tienomary.github.io/etienne-mary-portfolio-source/>
+La page Recherche partage l’article de conférence et une synthèse publique du comité de suivi individuel. Garder les rapports de travail et les documents internes hors du dépôt public.

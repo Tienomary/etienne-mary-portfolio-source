@@ -1,33 +1,65 @@
 import type { Metadata } from "next";
-import { ArrowIcon, PageFrame } from "@/components/SiteShell";
-import { sitePath } from "@/data/site";
+import Image from "next/image";
+import { Arrow, PageFrame, ContactLink } from "@/components/SiteShell";
+import { siteBasePath, sitePath } from "@/data/site";
 
-export const metadata: Metadata = { title: "À propos | Étienne Mary", description: "Ingénieur en robotique et doctorant, à l’interface entre systèmes physiques et intelligence artificielle." };
+export const metadata: Metadata = {
+  title: "À propos | Étienne Mary",
+  description: "Mon parcours d’ingénieur en robotique et de doctorant, de Chambéry à Bordeaux en passant par les Arts et Métiers et Sorbonne Université.",
+};
 
-const toolbox = [
-  ["Langages", "Python · C · C++ · SQL · JavaScript / TypeScript · PHP - Laravel"],
-  ["IA & vision", "PyTorch · Transformers · LayoutLM · Détection d’objets · OpenCV"],
-  ["Robotique", "ROS / ROS2 · Commande · Capteurs · Actionneurs · Automatisation"],
-  ["Embarqué", "Microcontrôleurs · PCB · Communication série · Commande moteur"],
-  ["Logiciel", "Docker · Git · PostgreSQL · Laravel · Linux"],
-  ["Ingénierie", "SolidWorks · CATIA · Fusion 360"],
-  ["Connaissances", "Protégé · OWL · Ontologies · Graphes de connaissances"],
+const experience = [
+  ["Depuis 2026", "Doctorant à Arts et Métiers", "Au laboratoire I2M de Bordeaux, je travaille sur le démantèlement des petits aéronefs et la récupération de leurs composants."],
+  ["2026", "Enseignement", "J’ai donné 30 heures de cours de MATLAB à l’Université de Bordeaux et consacré 34 heures à l’encadrement d’un projet de conception et de dimensionnement d’éolienne à Arts et Métiers."],
+  ["2025", "Ingénieur R&D en robotique", "Chez AXL Technologies, j’ai participé au développement de Sisyfbots, un robot d’assistance pour la construction."],
+  ["Depuis 2020", "Développeur indépendant", "Je réalise des sites web et des outils logiciels pour mes clients."],
 ];
 
 const education = [
-  { dates: "2024—2025", place: "Sorbonne Université · Paris", title: "Master Systèmes avancés et robotique", detail: "Deep learning, robotique mobile, simulation physique et robots manipulateurs." },
-  { dates: "2022—2025", place: "Arts et Métiers · Châlons-en-Champagne & Paris", title: "Diplôme d’ingénieur", detail: "Mécanique, résistance des matériaux, électronique, robotique et cinétique." },
-  { dates: "2020—2022", place: "Lycée Aux Lazaristes · Lyon", title: "CPGE TSI", detail: "23e au concours Centrale ; TIPE consacré à l’optimisation de l’angle de lancement d’un avion par catapulte." },
-  { dates: "2018—2020", place: "Lycée Louis-Armand · Chambéry", title: "Bac STI2D SIN · Mention très bien", detail: "Projet de fin d’année : conception d’une voiture solaire de compétition." },
+  ["2024–2025", "Master Systèmes avancés et robotique", "Sorbonne Université, Paris. Robotique mobile, manipulation, simulation physique et apprentissage profond."],
+  ["2022–2025", "Diplôme d’ingénieur", "Arts et Métiers, Châlons-en-Champagne et Paris. Mécanique, électronique et robotique."],
+  ["2020–2022", "Classe préparatoire TSI", "Lycée Aux Lazaristes, Lyon. 23ᵉ au concours Centrale. TIPE sur le lancement d’un planeur par catapulte."],
+  ["2018–2020", "Bac STI2D, spécialité SIN", "Lycée Louis-Armand, Chambéry. Mention très bien. Conception d’une voiture solaire de compétition."],
 ];
 
+function Timeline({ title, entries }: { title: string; entries: string[][] }) {
+  return (
+    <section className="shell block split">
+      <h2>{title}</h2>
+      <div className="timeline">
+        {entries.map(([dates, name, detail]) => (
+          <article key={name}>
+            <span className="mono">{dates}</span>
+            <div><h3>{name}</h3><p>{detail}</p></div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default function AboutPage() {
-  return <PageFrame><main>
-    <section className="page-hero about-hero shell"><p className="eyebrow">À propos</p><h1>Un ingénieur entre le système physique et l’intelligence qui le pilote.</h1><p>Je conçois des systèmes d’ingénierie complets — des capteurs, de l’électronique et du logiciel embarqué à la vision par ordinateur, au machine learning et aux architectures numériques.</p></section>
-    <section className="philosophy case-surface"><div className="shell"><p className="eyebrow">Philosophie d’ingénierie</p><h2>Je m’intéresse avant tout aux systèmes dans lesquels le logiciel doit comprendre le monde physique et interagir avec lui.</h2><div className="philosophy-flow">{["Mécanique", "Électronique", "Logiciel embarqué", "Données", "IA", "Décision"].map((item,i)=><div key={item}><span>0{i+1}</span><strong>{item}</strong>{i<5&&<i>→</i>}</div>)}</div></div></section>
-    <section className="case-section shell timeline-section"><div><p className="eyebrow">Parcours</p><h2>Construit autour des systèmes multidisciplinaires.</h2></div><div className="timeline"><article><span>Aujourd’hui</span><div><small>Arts et Métiers — I2M</small><h3>Doctorant</h3><p>Numérisation des aéronefs, intelligence documentaire, ingénierie des connaissances et circularité.</p></div></article><article><span>Industrie</span><div><small>AXL Technologies · 2025</small><h3>Ingénieur R&D en robotique</h3><p>Développement et intégration du système robotique d’assistance Sisyfbots.</p></div></article><article><span>Indépendant</span><div><small>Depuis 2020</small><h3>Développeur freelance</h3><p>Conception et programmation de sites web et d’outils logiciels pour des clients.</p></div></article></div></section>
-    <section className="case-section case-surface"><div className="shell"><div className="education-heading"><p className="eyebrow">Formation</p><h2>De l’ingénierie industrielle aux systèmes avancés.</h2></div><div className="education-grid">{education.map((item)=><article key={item.dates}><span>{item.dates}</span><small>{item.place}</small><h3>{item.title}</h3><p>{item.detail}</p></article>)}</div></div></section>
-    <section className="case-section"><div className="shell toolbox-layout"><div><p className="eyebrow">Boîte à outils technique</p><h2>Des outils reliés à des projets concrets.</h2><p className="muted">Pas de scores arbitraires : cette sélection s’appuie sur mon parcours et sur des contributions démontrables dans les projets présentés.</p></div><div className="toolbox-list">{toolbox.map(([category, items])=><div key={category}><strong>{category}</strong><span>{items}</span></div>)}</div></div></section>
-    <section className="about-cta shell"><h2>Besoin d’un ingénieur capable de franchir la frontière matériel–logiciel ?</h2><a href={sitePath("/contact")} className="button button-primary">Échangeons <ArrowIcon /></a></section>
-  </main></PageFrame>;
+  return (
+    <PageFrame active="/about">
+      <section className="shell page-hero illustrated">
+        <div>
+          <p className="kicker mono">À propos</p>
+          <h1>De Chambéry à Bordeaux<span>.</span></h1>
+          <p className="lead">Je m’appelle Étienne. Ce qui me plaît dans la robotique, c’est de pouvoir passer de la conception d’une pièce à l’écriture du code qui va la mettre en mouvement. Aujourd’hui, je partage mon temps entre recherche, enseignement et développement.</p>
+          <a className="text-link" href={sitePath("/projects")}>Voir mes projets <Arrow /></a>
+        </div>
+        <Image src={`${siteBasePath}/images/camera.webp`} alt="Dessin d’un objectif de caméra en vue éclatée." width={1536} height={1024} unoptimized priority />
+      </section>
+      <Timeline title="Expérience" entries={experience} />
+      <Timeline title="Formation" entries={education} />
+      <section className="shell block split">
+        <h2>Mes outils</h2>
+        <div className="prose">
+          <p>Pour les prototypes, je dessine les pièces sous SolidWorks, CATIA ou Fusion 360. Je programme les microcontrôleurs en C et C++ et je travaille aussi avec ROS et ROS 2.</p>
+          <p>Côté vision, j’utilise Python, OpenCV et PyTorch. Pour les outils web, je travaille notamment avec TypeScript, Laravel et PostgreSQL.</p>
+        </div>
+      </section>
+      <ContactLink />
+    </PageFrame>
+  );
 }

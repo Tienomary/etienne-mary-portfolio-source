@@ -1,20 +1,19 @@
+import Image from "next/image";
 import type { Project } from "@/data/projects";
-import { sitePath } from "@/data/site";
-import { ArrowIcon, ProjectVisual, TechList } from "./SiteShell";
+import { siteBasePath, sitePath } from "@/data/site";
+import { Arrow } from "./SiteShell";
 
-export function ProjectCard({ project, compact = false }: { project: Project; compact?: boolean }) {
-  const type = project.slug === "aircraft-digital-disassembly" ? "aircraft" : project.slug === "sisyfbots" ? "robot" : project.slug === "robotic-laser-inspection" ? "laser" : project.slug === "optimisation-catapultage-aeronef" ? "catapult" : "3d";
+export function ProjectCard({ project }: { project: Project }) {
   return (
-    <article className={`project-card accent-${project.accent} ${compact ? "compact" : ""}`}>
-      <div className="project-card-copy">
-        <div className="project-card-top"><span>{project.index}</span><span>{project.status}</span></div>
-        <p className="project-eyebrow">{project.eyebrow}</p>
-        <h3>{project.shortTitle}</h3>
-        <p className="project-summary">{project.summary}</p>
-        <TechList items={project.stack.slice(0, compact ? 4 : 7)} />
-        <a href={sitePath(`/projects/${project.slug}`)} className="text-link">Découvrir l’étude de cas <ArrowIcon /></a>
-      </div>
-      <ProjectVisual type={type} />
+    <article className="project-card">
+      <a href={sitePath(`/projects/${project.slug}`)}>
+        <div className="project-cover">
+          <Image src={`${siteBasePath}/images/${project.image}.webp`} alt="" width={900} height={600} unoptimized />
+        </div>
+        <p className="mono">{project.label}</p>
+        <div className="card-title"><h3>{project.shortTitle}</h3><Arrow /></div>
+        <p>{project.summary}</p>
+      </a>
     </article>
   );
 }

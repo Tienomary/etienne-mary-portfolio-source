@@ -1,16 +1,35 @@
 import type { Metadata } from "next";
-import { ArrowIcon, PageFrame } from "@/components/SiteShell";
-import { sitePath } from "@/data/site";
+import Image from "next/image";
+import { PageFrame, ContactLink } from "@/components/SiteShell";
+import { Publications } from "@/components/Publications";
+import { siteBasePath } from "@/data/site";
 
-export const metadata: Metadata = { title: "Recherche | Étienne Mary", description: "Architectures numériques pour la fin de vie et la circularité des aéronefs." };
+export const metadata: Metadata = {
+  title: "Recherche | Étienne Mary",
+  description: "Ma thèse à Arts et Métiers sur le démantèlement des petits aéronefs, mon premier article de conférence et la synthèse de mon CSI.",
+};
 
 export default function ResearchPage() {
-  return <PageFrame><main>
-    <section className="page-hero research-hero shell"><p className="eyebrow">Recherche / Arts et Métiers — I2M</p><h1>Architectures numériques pour la fin de vie et la circularité des aéronefs.</h1><p>Une recherche à la croisée de l’intelligence documentaire, de l’ingénierie des connaissances et du désassemblage industriel.</p></section>
-    <section className="research-intro case-surface"><div className="shell two-col"><div><p className="eyebrow">Sujet de recherche</p><h2>Rendre les connaissances historiques à nouveau opérationnelles.</h2></div><div className="prose"><p>La documentation de maintenance aéronautique contient des connaissances structurelles et procédurales détaillées, mais elle a été conçue pour la maintenance humaine — pas pour assister des décisions de fin de vie par la machine.</p><p>Cette recherche étudie une architecture numérique continue : extraire les connaissances des documents historiques, les représenter sémantiquement, les combiner à l’état observé de l’aéronef, puis accompagner le désassemblage sélectif et la récupération de composants.</p></div></div></section>
-    <section className="case-section shell"><p className="eyebrow">Questions de recherche</p><div className="question-list"><article><span>QR / 01</span><h2>Comment extraire automatiquement les connaissances contenues dans d’anciens documents de maintenance ?</h2></article><article><span>QR / 02</span><h2>Comment rendre les informations structurelles et procédurales compréhensibles par la machine ?</h2></article><article><span>QR / 03</span><h2>Comment ces connaissances peuvent-elles éclairer les décisions de fin de vie et le désassemblage des aéronefs ?</h2></article></div></section>
-    <section className="case-section case-surface"><div className="shell research-axis"><div><p className="eyebrow">Axe scientifique</p><h2>Documents → sémantique → décisions physiques.</h2></div><div className="research-steps"><span>AMM historique</span><i>01</i><span>Extraction multimodale</span><i>02</i><span>Représentation ontologique</span><i>03</i><span>Intégration de l’état de l’aéronef</span><i>04</i><span>Assistance au désassemblage</span></div></div></section>
-    <section className="case-section shell publication-section"><div><p className="eyebrow">Publications & conférences</p><h2>Seuls les travaux acceptés seront présentés comme publiés.</h2></div><div className="publication-row"><span>2027</span><div><strong>ICED27</strong><p>Conférence visée pour de futurs travaux potentiels. La contribution n’est pas présentée comme acceptée.</p></div><b>Prévu</b></div></section>
-    <section className="research-cta"><div className="shell"><p>Découvrez la mise en œuvre d’ingénierie derrière cette recherche.</p><a href={sitePath("/projects/aircraft-digital-disassembly")} className="button button-primary">Ouvrir l’étude de cas <ArrowIcon /></a></div></section>
-  </main></PageFrame>;
+  return (
+    <PageFrame active="/research">
+      <section className="shell page-hero illustrated">
+        <div>
+          <p className="kicker mono">Doctorat · Arts et Métiers / I2M</p>
+          <h1>Une seconde vie pour les pièces d’aéronefs<span>.</span></h1>
+          <p className="lead">Lorsqu’un avion quitte le service, certaines pièces peuvent encore servir. Comment aider les équipes à les repérer et à les démonter sans les abîmer&nbsp;?</p>
+        </div>
+        <Image src={`${siteBasePath}/images/avion.webp`} width={1536} height={1024} alt="Dessin d’un avion léger dont le capot moteur est soulevé." unoptimized priority />
+      </section>
+      <Publications />
+      <section className="shell block split">
+        <h2>Du manuel à l’atelier</h2>
+        <div className="prose">
+          <p>Imaginez un mécanicien qui doit déposer une pièce. L’illustration est sur une page, les instructions sur la suivante, et une précaution importante apparaît quelques lignes plus haut. Comment s’assurer qu’il dispose de toutes les informations au bon moment&nbsp;?</p>
+          <p>Ma thèse porte sur l’aide au démantèlement des petits aéronefs. J’étudie ce que l’intelligence artificielle peut apporter à la lecture des manuels de maintenance et comment la réalité mixte pourrait servir aux équipes dans l’atelier.</p>
+          <p>Je mène ces travaux à l’Institut de mécanique et d’ingénierie de Bordeaux (I2M), à Arts et Métiers, sous la direction de Jérôme Pailhes et avec le co-encadrement de Dominique Scaravetti.</p>
+        </div>
+      </section>
+      <ContactLink />
+    </PageFrame>
+  );
 }

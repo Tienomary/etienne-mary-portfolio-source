@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_BASE_PATH: siteBasePath,
     NEXT_PUBLIC_SITE_URL: githubPages
       ? `https://tienomary.github.io/${repository}`
-      : "http://localhost:3000",
+      : "https://etiennemary.fr",
   },
 };
 
