@@ -13,7 +13,7 @@ test("exports the French site and its sharing metadata", async () => {
   assert.match(home, /<html lang="fr">/i);
   assert.match(home, /Étienne Mary — Ingénieur en robotique &amp; IA/);
   assert.match(home, /Ingénieur en robotique &amp; doctorant/);
-  assert.ok(home.includes(`href="${prefix}/assets/`));
+  assert.ok(home.includes(`href="${prefix}/_next/static/`));
   assert.ok(home.includes(`href="${prefix}/projects/"`));
   assert.ok(home.includes(`content="${site}/partage.png"`));
   assert.ok(home.includes(`href="${site}/favicon.svg"`));
@@ -43,8 +43,20 @@ test("links to the article and public CSI summary only", async () => {
 
 test("checks local links and images across all ten pages", async () => {
   const exports = await readdir(client, { recursive: true });
-  const pages = exports.filter((path) => path.endsWith("index.html"));
-  assert.equal(pages.length, 10);
+  const pages = exports.map((path) => path.replaceAll("\\", "/"))
+    .filter((path) => path.endsWith("index.html") && !/^(404|_not-found)\//.test(path));
+  assert.deepEqual(pages.sort(), [
+    "about/index.html",
+    "contact/index.html",
+    "index.html",
+    "projects/aircraft-digital-disassembly/index.html",
+    "projects/gaussian-splatting/index.html",
+    "projects/index.html",
+    "projects/optimisation-catapultage-aeronef/index.html",
+    "projects/robotic-laser-inspection/index.html",
+    "projects/sisyfbots/index.html",
+    "research/index.html",
+  ]);
   for (const path of pages) {
     const html = await readFile(new URL(path, client), "utf8");
     for (const [, href] of html.matchAll(/(?:href|src)="(\/[^"]+)"/g)) {
@@ -57,7 +69,7 @@ test("checks local links and images across all ten pages", async () => {
 
 test("keeps the previous thesis implementation details out of the web pages and client bundles", async () => {
   const files = await readdir(client, { recursive: true });
-  for (const path of files.filter((file) => /\.(html|rsc|js)$/.test(file))) {
+  for (const path of files.filter((file) => /\.(html|txt|rsc|js)$/.test(file))) {
     const text = await readFile(new URL(path, client), "utf8");
     assert.doesNotMatch(text, /LayoutLM|Faster R-CNN|0,922|WebProtégé|csi_etienne_mary|B1 \+ B2/i, path);
   }

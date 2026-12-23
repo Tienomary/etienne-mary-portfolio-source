@@ -6,6 +6,9 @@ const siteBasePath = githubPages ? `/${repository}` : "";
 
 const nextConfig: NextConfig = {
   output: "export",
+  distDir: "dist/client",
+  basePath: siteBasePath,
+  experimental: { cpus: 2 },
   trailingSlash: true,
   images: { unoptimized: true },
   env: {

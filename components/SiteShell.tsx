@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { SectionLink } from "./SectionLink";
 import { email, profiles, siteBasePath, sitePath } from "@/data/site";
 
 const navigation = [
@@ -34,7 +33,7 @@ function SiteHeader({ active }: { active: Section }) {
 
   return (
     <header className="site-header">
-      <SectionLink className="skip" id="contenu">Aller au contenu</SectionLink>
+      <a className="skip" href="#contenu">Aller au contenu</a>
       <div className="shell nav-inner">
         <Monogram />
         <nav className="desktop-nav" aria-label="Navigation principale">{links}</nav>

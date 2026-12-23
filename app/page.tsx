@@ -2,7 +2,6 @@ import { ProjectCard } from "@/components/ProjectCard";
 import { Publications } from "@/components/Publications";
 import { Arrow, PageFrame } from "@/components/SiteShell";
 import { Sketchbook } from "@/components/Sketchbook";
-import { SectionLink } from "@/components/SectionLink";
 import { projects } from "@/data/projects";
 import { sitePath } from "@/data/site";
 
@@ -21,7 +20,7 @@ export default function Home() {
           <p className="role">Ingénieur en robotique &amp; doctorant</p>
           <p className="lead">Je conçois des robots et des systèmes de vision. À Arts et Métiers, j’étudie comment l’IA peut aider à récupérer les pièces d’aéronefs en fin de vie.</p>
           <div className="actions">
-            <SectionLink id="projets" className="button primary">Voir mes projets <Arrow direction="down" /></SectionLink>
+            <a href="#projets" className="button primary">Voir mes projets <Arrow direction="down" /></a>
             <a href={sitePath("/research")} className="button">Ma recherche <Arrow /></a>
           </div>
         </div>
